@@ -1,22 +1,24 @@
+open Core
 open Aoc
 
-let part1 _input = "TODO"
-let part2 _input = "TODO"
+let input = Utils.raw_lines ~path:"day01/input.txt" |> List.map ~f:Int.of_string
+
+let solve ~compare input =
+  let counts = Int.Table.create () in
+  List.iter input ~f:(Hashtbl.incr counts);
+  match
+    Hashtbl.to_alist counts
+    |> List.map ~f:Tuple2.swap
+    |> List.sort ~compare:(Tuple2.compare ~cmp1:compare ~cmp2:compare)
+  with
+  | (_, first) :: (_, second) :: (_, third) :: _ -> first * second * third
+  | _ -> failwith "Expected at least three distinct numbers"
+;;
+
+let part1 = solve ~compare:(Fn.flip Int.compare)
+let part2 = solve ~compare:Int.compare
 
 let () =
-  let path =
-    match Array.to_list Sys.argv with
-    | [ _ ] -> "day01/input.txt"
-    | [ _; path ] -> path
-    | _ ->
-      prerr_endline "Usage: dune exec day01/main.exe -- [input-file]";
-      exit 2
-  in
-  let input =
-    try Utils.raw_lines path with
-    | Sys_error message ->
-      prerr_endline message;
-      exit 1
-  in
-  Printf.printf "Part 1: %s\nPart 2: %s\n" (part1 input) (part2 input)
+  printf "%d\n" (part1 input);
+  printf "%d\n" (part2 input)
 ;;
